@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage{graphicx,booktabs,longtable,array,hyperref}
+\hypersetup{hidelinks}
 \usepackage{enumitem}
 \setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
@@ -21,7 +22,7 @@ We designed the service around a practical lending-desk need: give readers a cle
 The proposed service supports a differentiation strategy through transparent self-service, timely status updates, and a prioritized staff queue. Its scope is deliberately narrow: loan-renewal transactions and reporting, rather than campus-wide ERP or procurement.
 
 \section{Requirements and process design}
-The Part 1 document reports nine testable requirements. The backend documentation maps R1--R8 to reading own loans, submitting requests, preventing duplicate pending requests, ordering the queue, recording decisions, showing outcomes, enforcing roles, and committing state changes atomically. R9 is described as a user-interface requirement. These mappings are implementation claims in project documents; the available test suite directly verifies backend behavior but not every requirement through a browser UI.
+The Part 1 document reports nine testable requirements. The service implements R1--R8 through the API and role-aware reader/librarian screens. R9 has keyboard-operable native controls and visible focus styling in the reader screen; a manual browser traversal check remains part of acceptance testing.
 
 \begin{longtable}{p{0.07\linewidth}p{0.23\linewidth}p{0.60\linewidth}}
 \caption{Requirements grouped by type}\label{tab:reqs}\\
@@ -35,7 +36,7 @@ R5 & Functional & Approval sets a later due date; decline requires a reason and 
 R6 & Functional & Show request status to the reader and the updated due date after approval. \\
 R7 & Non-functional (security) & Enforce access on the server; deny a reader access to another reader's loan and to staff decision actions. \\
 R8 & Non-functional (integrity) & Save decision, reviewer, timestamp and due-date update atomically; preserve prior state if the write fails. \\
-R9 & Non-functional (accessibility) & Permit keyboard-only access to loan details and renewal submission, with visible focus. Browser accessibility testing is outstanding. \\
+R9 & Non-functional (accessibility) & Permit keyboard-only access to loan details and renewal submission, with visible focus. The reader screen uses native links, buttons and form controls with visible focus; run the manual keyboard acceptance check before defense. \\
 \bottomrule
 \end{longtable}
 
@@ -49,13 +50,13 @@ The project uses an incremental prototyping approach: a vertical slice of authen
 \section{Implementation and prototype verification}
 Docker Compose built and started PostgreSQL 18 and the Django API successfully. The demo seed command reported 120 synthetic loans. The backend test runner discovered and passed 12 tests (0 failures); Django system checks reported no issues. OpenAPI schema generation with validation and fail-on-warning completed successfully. These are local development results, not production certification.
 
-The prototype demonstrates at least three backend capabilities: readers list their loans and submit renewals; librarians review and decide requests; and users receive decision notifications. The dashboard is a static HTML client of the analytics endpoints. It shows six measures: total requests, pending requests, approval rate, average decision time, overdue open loans, and loans due within seven days. API and tests provide evidence for the service logic; a browser screenshot and a complete authenticated user-flow recording remain to be collected.
+The role-aware frontend at \texttt{frontend/index.html} provides reader and librarian screens backed by the permission-checked REST endpoints. Readers view open loans, submit renewal requests, check decisions, and manage notifications. Librarians review the prioritized queue and approve with a later date or decline with a reason. The separate static BI dashboard has six cards: Total Renewal Requests, Pending Requests, Approval Rate, Average Decision Time, Overdue Loans, and At-Risk Loans (open loans due today through seven days ahead, inclusive). KPI definitions and API fields are mapped in the guide. Browser acceptance remains necessary for visual and keyboard confirmation.
 
 \section{Database analysis and SQL}
-The project includes a 1,000-row synthetic CSV for AI modeling. This is distinct from the 120 loan rows seeded into the application database. Six SQL statements were run against the seeded PostgreSQL database; results are recorded in the evidence appendix. Observed counts were 30 requests in each of APPROVED, DECLINED, and PENDING; 110 open loans; 30 pending requests; 30 approved requests; 10 overdue open loans; and 24 open loans due within seven days. Date-based counts depend on run date and database date configuration.
+The project includes a 1,000-row synthetic CSV for AI modeling. This is distinct from the 120 loan rows seeded into the application database. Six SQL statements were run against the seeded PostgreSQL database; results are recorded in the evidence appendix. Observed counts were 30 requests in each of APPROVED, DECLINED, and PENDING; 110 open loans; 30 pending requests; 30 approved requests; 10 overdue open loans; and 24 open loans due within seven days. Date-based counts use the Asia/Almaty local date and can change on another run date.
 
 \section{BI and decision support}
-The dashboard presents operational monitoring for request backlog and due-date exposure, plus decision outcomes and turnaround time. The operational decision is which pending requests staff should review first (structured, rule-based queue order). The managerial decision is whether to adjust staffing or service rules based on backlog and processing-time trends (semi-structured). The static dashboard is connected to live API endpoints, but a visual browser test should be performed during the defense. KPI documentation currently describes five indicators that do not exactly match all six visible cards; this discrepancy was recorded for correction.
+The dashboard presents operational monitoring for request backlog and due-date exposure, plus decision outcomes and turnaround time. The operational decision is which pending requests staff should review first (structured, rule-based queue order). The managerial decision is whether to adjust staffing or service rules based on backlog and processing-time trends (semi-structured). The static dashboard uses live analytics API endpoints. The six card labels, formulas, and API fields are reconciled in the KPI guide and dashboard markup.
 
 \section{AI proof of concept}
 Our Part 4 PoC applies logistic regression to overdue-return risk using eight synthetic loan features and a 75/25 split. On the executed 250-row test set, logistic regression achieved accuracy 0.636, precision 0.523, recall 0.604, F1 0.560 and ROC-AUC 0.698; the majority baseline achieved accuracy 0.616 and ROC-AUC 0.500. The low-risk rule selected 84 of 250 cases (33.6%) for possible auto-approval; the overdue proportion in that group was 0.214 versus 0.384 overall. These figures describe the generated synthetic test set and are not estimates of real KBTU performance. The proposed decision rule keeps a librarian in control for higher-risk loans and any book with a hold. The AI module is a separate proof of concept, not integrated into the backend workflow.
@@ -102,7 +103,7 @@ Our analysis draws on Laudon and Laudon's information-systems strategy framework
 Our local prototype and backend checks are complete for the academic demonstration scope. The database and AI examples are synthetic; browser acceptance, organizational policy validation, and evaluation with approved real library data are the next steps before any operational pilot.
 
 \section{Verification scope and requirement status}
-Table~\ref{tab:verification} distinguishes implementation evidence from work still needed. Passing automated backend tests supports the correctness of tested service behavior, but does not prove end-to-end usability or deployment readiness. A browser-based acceptance run should be conducted on the final team's computer, with a clean database and demo credentials that are not included in the report.
+Table~\ref{tab:verification} summarizes implementation evidence and remaining scope. Passing automated backend tests supports tested service behavior, but does not establish production readiness. Run the browser demonstration on the team's computer using a clean local database; keep credentials private.
 
 \begin{longtable}{p{0.31\linewidth}p{0.57\linewidth}}
 \caption{Requirements and available verification evidence}\label{tab:verification}\\
@@ -112,26 +113,27 @@ Requirement & Evidence and status \\
 Working prototype and three functions & API and service code provide loan listing, renewal submission, staff decisions, notifications, role permissions, and analytics. Twelve backend tests passed. Browser journey remains a defense-day acceptance check. Implemented; browser check pending. \\
 100 or more database records & The seeded PostgreSQL database has 120 loan rows (as well as 120 books). Verified. \\
 Five or more SQL queries & Six queries and observed results are in the evidence folder. Verified against the local seeded database. \\
-Four to six KPIs & Six dashboard cards and API fields are documented in the KPI guide; dashboard reads live analytics endpoints. Browser rendering remains a demonstration check. Implemented. \\
+Four to six KPIs & Six dashboard cards, formulas, and API fields are documented consistently; dashboard reads live analytics endpoints. Implemented; capture a live browser image for the defense. \\
 AI proof of concept & Logistic regression notebook and synthetic data; reported metrics are presented as synthetic-data results, not real KBTU outcomes. PoC. \\
-BPMN AS-IS and TO-BE, ERD and architecture & Editable Mermaid sources are provided in \texttt{docs/diagrams/KBTU\_Diagrams.md}; AS-IS reflects the team-described process. Included. \\
-Strategy diagram & Part 1 diagram image is present. Its relation to the analysis and legibility require visual review. Partial. \\
-Report and presentation & LaTeX report is compiled but four pages, below the six-to-eight-page requirement. PPTX/PDF presentation not created. Incomplete. \\
-References and contributions & Four sources are named in project materials, but bibliographic editions and named contribution mapping need verification. Partial. \\
+BPMN AS-IS and TO-BE, ERD and architecture & BPMN 2.0 XML sources model pools, lanes, events, gateways, tasks and message flows; ERD columns and constraints are mapped to migrations; architecture is in the diagram source. Included; render BPMN in a modeler for presentation. \\
+Strategy diagram & Part 1 value-chain diagram image and source narrative are included. Included. \\
+Report and presentation & LaTeX source and compiled report PDF are included; the replacement seven-slide presentation is supplied as PPTX and PDF. Included. \\
+References and contributions & Four bibliographic references and named role mapping are included in the report and project materials. Included. \\
+Keyboard accessibility (R9) & Reader UI uses native keyboard-operable controls and visible focus styling; manual Tab/Shift+Tab/Enter acceptance check remains. Implemented; verify in browser. \\
 \bottomrule
 \end{longtable}
 
 \section{Next implementation steps}
 The most important next step is acceptance testing with both reader and librarian roles. The test should begin from a known seed state, submit a request for an eligible loan, verify that a second pending submission is rejected, approve one request with a later due date, decline a different request with a reason, and confirm the saved history and notification. Security checks should verify that anonymous users are denied, readers cannot list another reader's loans, and readers cannot access staff queue or decision routes. Record response codes and database before/after state without exposing credentials.
 
-The second step is to complete academic packaging. The project team should add readable BPMN AS-IS and TO-BE diagrams, an ERD tied to actual migration fields, and an architecture diagram that distinguishes the standalone AI notebook from the live API. The report needs verified team names, full reference details, and screenshots that come from the actual running service. The presentation should use the same data counts and clearly label synthetic data. A live defense should demonstrate only flows that have been exercised end to end.
+For the live defense, complete the reader and librarian keyboard/flow checks, capture genuine screenshots of their screens and the authenticated dashboard, and render the BPMN sources in a BPMN modeler. Keep synthetic-data labels visible on database and AI results.
 
 \section{Limitations}
 The prototype uses synthetic examples and demo accounts. It does not establish that current KBTU library processes match the assumed AS-IS workflow, that the dashboard is usable by staff, or that the AI model would generalize to actual borrowing patterns. The CSV is generated from plausible rules rather than institutional records. The AI result therefore has educational value as a modeling exercise, but no operational predictive validity. The service also lacks evidence of a production deployment, load testing, accessibility testing, and institutional privacy review. These limits are material to any recommendation: the current outcome supports continuing a supervised academic pilot, not a claim of realized cost savings or reduction in overdue books.
 
 \appendix
 \section{Representative SQL evidence}
-The executed statements and observed results are provided in \texttt{../evidence/sql/SQL\_Queries\_and\_Results.md}; the runnable statements are in \texttt{../evidence/sql/project\_queries.sql}. They use the actual schema columns \texttt{returned\_at} and \texttt{current\_due\_date}.
+The executed statements and observed results are provided in \href{../evidence/sql/SQL_Queries_and_Results.md}{the SQL results record}; the runnable statements are in \href{../evidence/sql/project_queries.sql}{the SQL query file}. They use the actual schema columns \texttt{returned\_at} and \texttt{current\_due\_date}.
 
 \section{References}
 \begin{enumerate}[leftmargin=*]

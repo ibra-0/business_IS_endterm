@@ -19,7 +19,7 @@ requirements = [
     ("R6", "Functional", "Show readers pending/approved/declined status and the new date after approval."),
     ("R7", "Non-functional — Security", "Enforce role and ownership checks server-side; deny unauthorized loan and staff actions."),
     ("R8", "Non-functional — Integrity", "Commit decision, reviewer, timestamp and date change atomically; preserve state on failure."),
-    ("R9", "Non-functional — Accessibility", "Allow keyboard-only loan access and renewal submission with visible focus; browser verification outstanding."),
+    ("R9", "Non-functional — Accessibility", "No dedicated reader interface is implemented; R9 is unmet. Dashboard control focus styling is present, but it does not provide keyboard access to reader loans or renewal submission."),
 ]
 for rid, typ, req in requirements:
     cells = table.add_row().cells

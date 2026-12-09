@@ -18,9 +18,11 @@ WHERE status = 'APPROVED';
 
 SELECT COUNT(*) AS overdue_open_loans
 FROM loans
-WHERE returned_at IS NULL AND current_due_date < CURRENT_DATE;
+WHERE returned_at IS NULL
+  AND current_due_date < (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Almaty')::date;
 
 SELECT COUNT(*) AS open_loans_due_within_7_days
 FROM loans
 WHERE returned_at IS NULL
-  AND current_due_date BETWEEN CURRENT_DATE AND CURRENT_DATE + 7;
+  AND current_due_date BETWEEN (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Almaty')::date
+                            AND (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Almaty')::date + 7;

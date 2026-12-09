@@ -16,6 +16,7 @@ main{max-width:1200px;margin:auto;padding:25px}
 button,select,input{padding:11px;border:1px solid #ccd5e1;border-radius:7px;background:white}
 button{background:#2463a6;color:white;border:0;cursor:pointer}
 button:hover{background:#174b83}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0a800;outline-offset:2px}
 .login{background:white;padding:18px;border-radius:10px;margin-bottom:22px}
 .login input{margin:5px;max-width:220px}
 .status{font-size:13px;color:#63748b;margin-top:8px}
@@ -154,7 +155,7 @@ th{color:#65748b}
 </main>
 
 <script>
-const API = "http://localhost:8000";
+const API = new URLSearchParams(location.search).get("api") || "http://localhost:8000";
 let token = "";
 let requestData = [];
 

@@ -1,3 +1,7 @@
 # Diagrams
 
-The editable source for Value Chain, BPMN AS-IS, BPMN TO-BE, PostgreSQL ERD and system architecture is [`KBTU_Diagrams.md`](KBTU_Diagrams.md). It uses Mermaid blocks and can be rendered/exported by a Mermaid-compatible editor. The AS-IS flow is explicitly a team-described process assumption; confirm it with library staff before treating it as an observed current-state BPMN model. The TO-BE and ERD reflect the implemented API and Django/PostgreSQL schema. No PNG export is included yet.
+- [Value Chain, ERD, architecture, and schema notes](KBTU_Diagrams.md)
+- [BPMN 2.0 AS-IS source](KBTU_AS_IS.bpmn)
+- [BPMN 2.0 TO-BE source](KBTU_TO_BE.bpmn)
+
+The BPMN files are editable BPMN 2.0 XML with pools, lanes, events, gateways, tasks, sequence flows, and message flows. Open them in a BPMN modeler to lay out and export images. No BPMN renderer is installed in this workspace, so no BPMN image export is included. The AS-IS is the team's process hypothesis and requires confirmation with library staff; TO-BE represents the implemented API process.
