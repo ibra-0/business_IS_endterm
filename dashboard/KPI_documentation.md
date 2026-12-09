@@ -1,101 +1,84 @@
-
-# RetailCo – BI Dashboard KPI Documentation
+# KBTU Library – BI Dashboard KPI Documentation
 
 ## 1. Introduction
 
-The BI Dashboard helps RetailCo managers monitor sales performance and inventory management across 40 stores.
+The BI Dashboard helps KBTU Library staff monitor book loan renewals and library service performance.
 
-It provides important business indicators to support operational and managerial decisions.
+It provides important indicators to support operational decisions, improve service efficiency, and manage renewal requests.
 
 ## 2. Key Performance Indicators (KPIs)
 
-### KPI 1: Sales Revenue
+### KPI 1: Total Renewal Requests
 
-**Purpose:** Measures the total revenue generated from product sales.
-
-**Formula:**
-
-Sales Revenue = Sum of (Quantity Sold × Selling Price)
-
-**Business Value:**
-Helps managers monitor financial performance and compare sales between stores.
-
-### KPI 2: Stock Availability Rate
-
-**Purpose:** Measures the percentage of products available for customers.
+**Purpose:** Measures the total number of book renewal requests submitted by students.
 
 **Formula:**
 
-Stock Availability Rate = (Available Products / Total Active Products) × 100%
+Total Renewal Requests = Count of All Renewal Requests
 
 **Business Value:**
-Helps identify stores with good product availability.
 
-### KPI 3: Stock-out Rate
+Helps library staff understand the demand for book renewals.
 
-**Purpose:** Measures how often products are unavailable.
+### KPI 2: Renewal Approval Rate
+
+**Purpose:** Measures the percentage of renewal requests approved by library staff.
 
 **Formula:**
 
-Stock-out Rate = (Out-of-Stock Products / Total Active Products) × 100%
+Approval Rate = (Approved Requests / Total Requests) × 100%
 
 **Business Value:**
-Helps managers identify inventory problems and reduce product shortages.
 
-### KPI 4: Inventory Turnover
+Helps evaluate the effectiveness of the renewal process.
 
-**Purpose:** Measures how quickly inventory is sold and replaced.
+### KPI 3: Average Processing Time
+
+**Purpose:** Measures how long library staff take to process renewal requests.
 
 **Formula:**
 
-Inventory Turnover = Cost of Goods Sold / Average Inventory Value
+Average Processing Time = Total Processing Time / Number of Processed Requests
 
 **Business Value:**
-Helps managers understand inventory efficiency and avoid excessive stock.
 
-### KPI 5: Forecast Accuracy
+Helps identify delays and improve service efficiency.
 
-**Purpose:** Measures how close AI demand predictions are to actual sales demand.
+### KPI 4: Overdue Loan Rate
+
+**Purpose:** Measures the percentage of loans that are overdue.
 
 **Formula:**
 
-Forecast Accuracy = (1 - WAPE) × 100%
-
-WAPE = Sum of Absolute Forecast Errors / Sum of Actual Demand
+Overdue Loan Rate = (Overdue Loans / Total Active Loans) × 100%
 
 **Business Value:**
-Helps managers evaluate the quality of AI demand forecasting.
 
-## 3. Dashboard Users
+Helps library staff monitor overdue books and improve loan management.
 
-- Store Managers
-- Inventory Employees
-- Company Management
+### KPI 5: Pending Renewal Requests
 
-## 4. Business Decisions Supported
+**Purpose:** Measures the number of renewal requests waiting for a decision.
 
-### Operational Decision
+**Formula:**
 
-Store managers can identify products with low stock and decide when replenishment is required.
+Pending Requests = Count of Requests with Pending Status
 
-### Managerial Decision
+**Business Value:**
 
-Company management can compare sales and inventory performance across 40 stores and identify locations with frequent stock shortages.
+Helps staff identify requests that require attention.
 
-## 5. Data Requirements
+## 3. Dashboard Purpose
 
-The dashboard requires:
+The dashboard provides a clear overview of library renewal activities.
 
-- Product information
-- Store information
-- Sales records
-- Inventory records
-- AI demand forecasting results
+It helps library managers:
+- Monitor renewal requests.
+- Track approval and rejection rates.
+- Identify processing delays.
+- Monitor overdue loans.
+- Improve library service quality.
 
-## 6. Limitations
+## 4. Conclusion
 
-Dashboard accuracy depends on the quality and availability of business data. Missing or outdated records may affect KPI calculations.
-
-## 7. Conclusion
-
-The BI Dashboard provides RetailCo with important information about sales, inventory, and demand forecasting. It supports faster and more informed business decisions.
+The KBTU Library BI Dashboard supports better decision-making through key performance indicators. It helps library staff monitor renewal activities and improve the efficiency of library services.
