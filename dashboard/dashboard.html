@@ -239,20 +239,20 @@ async function loadDashboard() {
     const s = summary.results || summary;
     const counts = s.by_status || s.status_counts || s.counts || {};
 
-    const pending = numberFrom(s, ["pending_count","pending_requests"]) ??
+    const pending = numberFrom(s, ["pending","pending_count","pending_requests"]) ??
       numberFrom(counts, ["pending"]) ?? 0;
-    const approved = numberFrom(s, ["approved_count","approved_requests"]) ??
+    const approved = numberFrom(s, ["approved","approved_count","approved_requests"]) ??
       numberFrom(counts, ["approved"]) ?? 0;
-    const declined = numberFrom(s, ["declined_count","declined_requests"]) ??
+    const declined = numberFrom(s, ["declined","declined_count","declined_requests"]) ??
       numberFrom(counts, ["declined"]) ?? 0;
-    const total = numberFrom(s, ["total_requests","total_count"]) ??
+    const total = numberFrom(s, ["total","total_requests","total_count"]) ??
       pending + approved + declined;
 
     const approvalRate = numberFrom(s, ["approval_rate"]);
     const declineRate = numberFrom(s, ["decline_rate"]);
     const avgSeconds = numberFrom(s, ["average_decision_seconds"]);
-    const overdue = numberFrom(s, ["overdue_loans","overdue_loan_count","overdue_count"]);
-    const atRisk = numberFrom(s, ["at_risk_loans","at_risk_loan_count","at_risk_count"]);
+    const overdue = numberFrom(s, ["overdue_open_loans","overdue_loans","overdue_loan_count","overdue_count"]);
+    const atRisk = numberFrom(s, ["at_risk_open_loans","at_risk_loans","at_risk_loan_count","at_risk_count"]);
 
     show("total", total);
     show("pending", pending);

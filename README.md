@@ -30,6 +30,7 @@ The full contracts and request examples are in [`docs/Backend_API.md`](docs/Back
 - [Dashboard KPI definitions and API mapping](dashboard/KPI_documentation.md)
 - [Final report source (LaTeX)](deliverables/Final_Project_Report.tex) · [PDF](deliverables/Final_Project_Report.pdf)
 - [Final presentation (PPTX)](deliverables/Final_Project_Presentation.pptx) · [PDF](deliverables/Final_Project_Presentation.pdf)
+- [Seven-minute defense script with four-minute live demo](deliverables/Defense_Script.md)
 - [API reference](docs/Backend_API.md) · [SQL examples/results](evidence/sql/SQL_Queries_and_Results.md) · [test/startup record](evidence/testing/application_startup.md) · [AI experiment results](evidence/ai/AI_Experiment_Results.md)
 - [Evidence index and genuine screenshot capture guide](evidence/README.md)
 
