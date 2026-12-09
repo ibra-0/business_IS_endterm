@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: kbtu
+      POSTGRES_USER: kbtu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the shell or the local .env file}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kbtu", "-d", "kbtu"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  api:
+    build: ./backend
+    environment:
+      POSTGRES_DB: kbtu
+      POSTGRES_USER: kbtu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the shell or the local .env file}
+      POSTGRES_HOST: db
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in the shell or the local .env file}
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      LIBRARY_MAX_RENEWALS: ${LIBRARY_MAX_RENEWALS:-}
+      LIBRARY_MAX_EXTENSION_DAYS: ${LIBRARY_MAX_EXTENSION_DAYS:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload"]
+volumes:
+  postgres_data:
