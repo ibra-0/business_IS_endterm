@@ -1,84 +1,23 @@
-# KBTU Library – BI Dashboard KPI Documentation
+# KBTU Library dashboard KPI definitions
 
-## 1. Introduction
+The HTML dashboard displays six KPI cards. It obtains one summary object from `GET /api/analytics/summary/` and renewal rows from `GET /api/analytics/renewals/`. The API requires analyst permission; log in with the seeded `demo.analyst` account and the password chosen at seed time.
 
-The BI Dashboard helps KBTU Library staff monitor book loan renewals and library service performance.
+| Exact dashboard label | Meaning and formula | API field / calculation | Unit | Use |
+|---|---|---|---|---|
+| Total Renewal Requests | All renewal requests recorded: `COUNT(renewal_requests.id)` | `total` | requests | Demand and workload volume |
+| Pending Requests | Requests awaiting a staff decision: count where status is `PENDING` | `pending` | requests | Operational queue monitoring |
+| Approval Rate | Approved divided by decided requests (`approved / (approved + declined)`) | `approval_rate` | percent | Review outcomes; excludes pending requests |
+| Average Decision Time | Mean elapsed time from request to decision among decided requests | `average_decision_seconds`, formatted by the dashboard | elapsed time | Service turnaround monitoring |
+| Overdue Loans | Open loans with due date earlier than the server's local date | `overdue_open_loans` | loans | Identify overdue exposure |
+| At-Risk Loans | Open loans due from today through seven days from today, inclusive | `at_risk_open_loans` | loans | Plan reminders and staff attention |
 
-It provides important indicators to support operational decisions, improve service efficiency, and manage renewal requests.
+The summary API also returns `approved`, `declined`, and `decline_rate`; these are used in the dashboard's status bars and management insights, but are not separate KPI cards. Approval and decline rates are `null` if there are no decided requests. `average_decision_seconds` is `null` if there are no decided requests. Dashboard formatting converts rates to percentages and time into a display duration. Date metrics use `timezone.localdate()` in Django settings, configured for Asia/Almaty.
 
-## 2. Key Performance Indicators (KPIs)
+## Data source and limitations
 
-### KPI 1: Total Renewal Requests
+The page is a live API client, not a static sample-data dashboard. Its JavaScript calls `/api/token/`, `/api/analytics/summary/`, and `/api/analytics/renewals/` on `http://localhost:8000`. To use it, first start Compose and seed the demo users. Browser access can depend on the origin and configured CORS policy. Counts in the demo database are synthetic, and date-based values change with the date on which the seed and query are run.
 
-**Purpose:** Measures the total number of book renewal requests submitted by students.
+## Decisions supported
 
-**Formula:**
-
-Total Renewal Requests = Count of All Renewal Requests
-
-**Business Value:**
-
-Helps library staff understand the demand for book renewals.
-
-### KPI 2: Renewal Approval Rate
-
-**Purpose:** Measures the percentage of renewal requests approved by library staff.
-
-**Formula:**
-
-Approval Rate = (Approved Requests / Total Requests) × 100%
-
-**Business Value:**
-
-Helps evaluate the effectiveness of the renewal process.
-
-### KPI 3: Average Processing Time
-
-**Purpose:** Measures how long library staff take to process renewal requests.
-
-**Formula:**
-
-Average Processing Time = Total Processing Time / Number of Processed Requests
-
-**Business Value:**
-
-Helps identify delays and improve service efficiency.
-
-### KPI 4: Overdue Loan Rate
-
-**Purpose:** Measures the percentage of loans that are overdue.
-
-**Formula:**
-
-Overdue Loan Rate = (Overdue Loans / Total Active Loans) × 100%
-
-**Business Value:**
-
-Helps library staff monitor overdue books and improve loan management.
-
-### KPI 5: Pending Renewal Requests
-
-**Purpose:** Measures the number of renewal requests waiting for a decision.
-
-**Formula:**
-
-Pending Requests = Count of Requests with Pending Status
-
-**Business Value:**
-
-Helps staff identify requests that require attention.
-
-## 3. Dashboard Purpose
-
-The dashboard provides a clear overview of library renewal activities.
-
-It helps library managers:
-- Monitor renewal requests.
-- Track approval and rejection rates.
-- Identify processing delays.
-- Monitor overdue loans.
-- Improve library service quality.
-
-## 4. Conclusion
-
-The KBTU Library BI Dashboard supports better decision-making through key performance indicators. It helps library staff monitor renewal activities and improve the efficiency of library services.
+- Operational, structured: staff monitor pending requests and due-date exposure when prioritizing service work.
+- Managerial, semi-structured: a library manager can review workload and turnaround trends when considering staffing or process changes. A single demo snapshot is insufficient evidence for policy decisions.

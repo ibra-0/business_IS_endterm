@@ -1,8 +1,8 @@
 # Endterm Group Project
 
-## Proposed topic
+## Project concept
 
-**Draft. Team approval is pending.** The KBTU Library Loan Renewal Service is a proposed case for the lending desk at Kazakhstan-British Technical University. It would help readers request renewals and see the decision and due date. Confirm the topic, current renewal channels and rules, and evidence of any delays or repeat enquiries with the team and library staff.
+The KBTU Library Loan Renewal Service is a working academic prototype for readers and library staff. Readers can view open loans, submit renewal requests, and track decisions. Librarians can review a prioritized queue and approve or decline requests. The project uses synthetic data and represents a proposed service; library policies and operational evidence still require validation with KBTU Library before deployment.
 
 ## Part 1
 
@@ -12,12 +12,23 @@ Participant 1, Project Manager and Business Analyst, prepared the business overv
 - [Part 1 PDF](docs/Part1_Strategy_and_Requirements.pdf)
 - [Value chain diagram](docs/Part1_Diagram.png)
 
-## Parts for the other team members
-
-- **Part 2. Process redesign and system design.** Model the current and proposed process, prepare the database and architecture designs, and write an implementation plan.
-- **Part 3. Working prototype and BI dashboard.** Build and demonstrate the core features, prepare the dataset and SQL queries, and create the KPI dashboard.
-- **Part 4. AI and change management.** Prepare and evaluate the AI proof of concept, and write the change plan and business case.
-
 ## Backend prototype
 
 The Django REST Framework backend implements Part 1 requirements R1–R8 on PostgreSQL. See the [backend setup and verification guide](backend/README.md) and the [API integration reference](docs/Backend_API.md).
+
+## Other project components
+
+- Part 2 system analysis and architecture are in `System Analyst & Architect Part 2.docx`.
+- The BI dashboard is `dashboard/dashboard.html`; KPI definitions are in `dashboard/KPI_documentation.md`.
+- The AI proof of concept and its documented evaluation are in `AI_PoC_Loan_Renewal.ipynb` and `Part_4___AI_Component_and_Change_Management__KBTU_Library_Loan_Renewal_.docx`.
+- `loans_synthetic.csv` is synthetic modeling data. The separate demo seed creates 120 loans in PostgreSQL.
+
+The dashboard is a static HTML client of the analytics API, not a deployed web frontend. Reported AI metrics are from the notebook and synthetic data and must not be interpreted as measured KBTU outcomes.
+
+## Team
+
+- Razyyev Ibrakhim — Project Manager & Business Analyst
+- Uralbayev Almat — System Analyst & Architect
+- Yeerhanati Bahetikailaide — Backend & Database Developer
+- Tilektes Ismail — Frontend & BI Developer
+- Tileuzhan Ayala — AI & Implementation Specialist

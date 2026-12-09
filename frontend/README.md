@@ -1,54 +1,13 @@
+# Frontend and BI dashboard
 
-# RetailCo – Frontend Development
+The repository currently includes a static HTML BI dashboard at `../dashboard/dashboard.html`. It connects to the Django API at `http://localhost:8000`, authenticates through `/api/token/`, reads summary metrics from `/api/analytics/summary/`, and loads renewal facts from `/api/analytics/renewals/`.
 
-## Overview
+## Run
 
-The frontend is part of the RetailCo Information System. Its purpose is to provide a simple and user-friendly interface for employees and managers to monitor inventory, sales performance, and AI demand forecasting across 40 stores.
+Start the backend and seed the demo account using `../backend/README.md`. Open `dashboard/dashboard.html` in a browser and sign in as `demo.analyst` using the password selected during seeding. The dashboard requires the API to be reachable from the browser and its configured CORS origin to permit the page origin.
 
-## Main Features
+## Displayed KPIs
 
-### 1. Product Inventory Page
-- Display current product stock levels.
-- Check product availability.
-- Identify products with low stock.
-- Help employees monitor inventory.
+The page displays six values: total renewal requests, pending requests, approval rate, average decision time, overdue open loans, and open loans due within seven days. The backend summary API supplies these measures. Definitions and additional context are in `../dashboard/KPI_documentation.md`.
 
-### 2. Sales Analytics Page
-- Display sales revenue.
-- Compare sales performance across stores.
-- Monitor product sales.
-- Help managers identify business trends.
-
-### 3. AI Forecast Page
-- Display predicted product demand.
-- Show AI-generated replenishment recommendations.
-- Help managers identify products that may run out of stock.
-- Allow managers to review recommendations before making decisions.
-
-## Dashboard Integration
-
-The frontend dashboard displays five main KPIs:
-
-1. Sales Revenue
-2. Stock Availability Rate
-3. Stock-out Rate
-4. Inventory Turnover
-5. Forecast Accuracy
-
-## Target Users
-
-- Store employees
-- Store managers
-- Company management
-
-## Business Value
-
-The frontend helps RetailCo organize business information in one place. It supports faster inventory monitoring, better sales analysis, and more informed replenishment decisions.
-
-## Limitations
-
-The accuracy of the displayed information depends on the quality and availability of the data. The interface should be connected to the backend database to display updated business information.
-
-## Developer Role
-
-Frontend & BI Developer – SIS6 (RetailCo)
+This is a functional dashboard prototype, not a separate React/Vite application. No retail inventory or sales features are part of this project.
