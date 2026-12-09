@@ -1,6 +1,6 @@
 # KBTU Library Loan Renewal Service — diagram sources
 
-Editable Mermaid diagram source. Open this Markdown in a Mermaid-compatible viewer to render or export the diagrams. AS-IS steps are based on the team's Part 2 process narrative and remain a hypothesis pending confirmation with library staff. TO-BE depicts implemented API behavior; AI is explicitly shown as a separate PoC.
+Editable diagram sources. The AS-IS and TO-BE models are BPMN 2.0 XML in this directory; open them in a BPMN modeler to inspect and lay out. The AS-IS model records the team's described current-state hypothesis and requires confirmation with library staff. TO-BE depicts API behavior. AI remains a separate proof of concept.
 
 ## 1. Value Chain
 
@@ -28,6 +28,8 @@ flowchart LR
 
 ## 2. BPMN AS-IS (team-described current process)
 
+The normative BPMN 2.0 source is [`KBTU_AS_IS.bpmn`](KBTU_AS_IS.bpmn). It has reader and staff pools, start/end events, user tasks, an eligibility gateway, sequence flows within each participant, and message flows between participants. The process narrative is a team hypothesis, not a confirmed observation of current library operations.
+
 ```mermaid
 flowchart LR
   subgraph Reader[Reader]
@@ -47,6 +49,8 @@ flowchart LR
 ```
 
 ## 3. BPMN TO-BE (implemented API workflow)
+
+The normative BPMN 2.0 source is [`KBTU_TO_BE.bpmn`](KBTU_TO_BE.bpmn). It models reader, API and librarian participants; start/end events; validation and duplicate-request gateways; service tasks; staff decision; transaction outcome; and cross-participant message flows. AI is not in this implemented flow.
 
 ```mermaid
 flowchart LR
@@ -146,7 +150,20 @@ erDiagram
   }
 ```
 
-`loans.status`, `decision_logs.decision` and `notifications.is_read` are generated columns. The schema has one pending request per loan enforced by a partial unique constraint; renewal history can contain multiple decided requests per loan.
+`loans.status`, `decision_logs.decision` and `notifications.is_read` are stored generated columns. The schema has one pending request per loan enforced by the partial unique constraint `one_pending_renewal_per_loan`; pending queue lookup uses the partial index `pending_renewal_queue_idx`. Renewal history can contain multiple decided requests per loan. Field names below reflect PostgreSQL column names after migration; `users` includes Django's inherited authentication fields.
+
+### Migration-aligned PostgreSQL columns
+
+| Table | Columns (type; PK/FK/unique/generated where applicable) |
+|---|---|
+| `users` | `id bigint PK`; `password varchar(128)`; `last_login timestamptz NULL`; `is_superuser bool`; `username varchar(150) UNIQUE`; `first_name varchar(150)`; `last_name varchar(150)`; `email varchar(254) NULL UNIQUE`; `is_staff bool`; `is_active bool`; `created_at timestamptz`; `role varchar(12)`; `full_name varchar(301)` |
+| `books` | `id bigint PK`; `title varchar(255)`; `author varchar(255)`; `isbn varchar(13)`; `category varchar(10)`; `call_number varchar(80)` |
+| `loans` | `id bigint PK`; `reader_id bigint FK → users.id`; `book_id bigint FK → books.id`; `borrowed_at date`; `current_due_date date`; `returned_at date NULL`; `status varchar(6) GENERATED STORED`; `renewal_count integer` |
+| `renewal_requests` | `id bigint PK`; `loan_id bigint FK → loans.id`; `requested_due_date date`; `created_at timestamptz`; `status varchar(8)`; `decline_reason text`; `decided_at timestamptz NULL` |
+| `decision_logs` | `id bigint PK`; `request_id bigint FK UNIQUE → renewal_requests.id`; `reviewer_id bigint FK → users.id`; `created_at timestamptz`; `previous_due_date date`; `new_due_date date NULL`; `reason text`; `decision varchar(8) GENERATED STORED` |
+| `notifications` | `id bigint PK`; `user_id bigint FK → users.id`; `request_id bigint FK UNIQUE → renewal_requests.id`; `message varchar(600)`; `created_at timestamptz`; `read_at timestamptz NULL`; `is_read boolean GENERATED STORED` |
+
+Foreign keys use `PROTECT`. Indexes: `loans_reader__913949_idx` on `(reader_id, returned_at, current_due_date)`; partial `pending_renewal_queue_idx` on `(status, requested_due_date, created_at, id)` where status is PENDING; and partial unique `one_pending_renewal_per_loan` on `loan_id` where status is PENDING. Django's standard auth tables also back the inherited `groups` and `user_permissions` many-to-many fields.
 
 ## 5. System Architecture
 
@@ -171,5 +188,5 @@ flowchart LR
 ## Source mapping
 
 - Value Chain: `docs/Part1_Diagram.png` and Part 1 strategy document; this source is a readable redraw of the stated lending value chain.
-- AS-IS/TO-BE and architecture: `System Analyst & Architect Part 2.docx`, checked against backend endpoints and models.
+- AS-IS/TO-BE and architecture: `System Analyst & Architect Part 2.docx`, with BPMN 2.0 source checked against the backend workflow.
 - ERD: `backend/accounts/models.py`, `backend/library/models.py`, `backend/renewals/models.py`, `backend/notifications/models.py` and migrations.

@@ -2,7 +2,7 @@
 
 ## Local integration
 
-The API base URL is `http://localhost:8000`. Follow the [backend setup guide](../backend/README.md) to start Compose and seed the demo accounts. Use `demo.reader01` through `demo.reader20` for reader flows, `demo.librarian` for review, and `demo.analyst` for reporting. Each new demo account uses the password supplied when seeding.
+The API base URL defaults to `http://localhost:8000`; set `API_PORT` in the local `.env` file to use another host port. Follow the [backend setup guide](../backend/README.md) to start Compose and seed the demo accounts. Use `demo.reader01` through `demo.reader20` for reader flows, `demo.librarian` for review, and `demo.analyst` for reporting. Each new demo account uses the password supplied when seeding.
 
 ## Authentication
 

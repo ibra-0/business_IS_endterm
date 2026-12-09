@@ -15,7 +15,7 @@ The summary API also returns `approved`, `declined`, and `decline_rate`; these a
 
 ## Data source and limitations
 
-The page is a live API client, not a static sample-data dashboard. Its JavaScript calls `/api/token/`, `/api/analytics/summary/`, and `/api/analytics/renewals/` on `http://localhost:8000`. To use it, first start Compose and seed the demo users. Browser access can depend on the origin and configured CORS policy. Counts in the demo database are synthetic, and date-based values change with the date on which the seed and query are run.
+The page is a live API client, not a static sample-data dashboard. Its JavaScript calls `/api/token/`, `/api/analytics/summary/`, and `/api/analytics/renewals/` on `http://localhost:8000` by default. A different API origin can be supplied with the `api` query parameter, for example `?api=http://localhost:8002`. Compose's host port can be changed with `API_PORT` in the local `.env` file. Browser access can depend on the origin and configured CORS policy. Counts in the demo database are synthetic, and date-based values change with the date on which the seed and query are run.
 
 ## Decisions supported
 

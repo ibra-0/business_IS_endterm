@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_ASIS" targetNamespace="https://kbtu.example/library-renewal/bpmn">
+  <bpmn:collaboration id="Collaboration_ASIS">
+    <bpmn:participant id="Participant_Reader" name="Reader" processRef="Process_Reader" />
+    <bpmn:participant id="Participant_Staff" name="Library lending staff" processRef="Process_Staff" />
+    <bpmn:messageFlow id="Message_Request" name="Renewal request (informal channel)" sourceRef="Task_Contact" targetRef="Start_Staff" />
+    <bpmn:messageFlow id="Message_Outcome" name="Decision communicated separately" sourceRef="Task_Notify" targetRef="Task_Receive" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Reader" name="Reader renewal request (AS-IS)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Reader"><bpmn:lane id="Lane_Reader" name="Reader">
+      <bpmn:flowNodeRef>Start_Reader</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Check</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Contact</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Receive</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_FollowUp</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Reader</bpmn:flowNodeRef>
+    </bpmn:lane></bpmn:laneSet>
+    <bpmn:startEvent id="Start_Reader" name="Needs more time"/><bpmn:userTask id="Task_Check" name="Check due date"/><bpmn:userTask id="Task_Contact" name="Contact library through an informal channel"/><bpmn:userTask id="Task_Receive" name="Receive decision"/><bpmn:exclusiveGateway id="Gateway_Received" name="Status clear?"/><bpmn:userTask id="Task_FollowUp" name="Wait or follow up"/><bpmn:endEvent id="End_Reader" name="Request outcome known"/>
+    <bpmn:sequenceFlow id="R1" sourceRef="Start_Reader" targetRef="Task_Check"/><bpmn:sequenceFlow id="R2" sourceRef="Task_Check" targetRef="Task_Contact"/><bpmn:sequenceFlow id="R3" sourceRef="Task_Receive" targetRef="Gateway_Received"/><bpmn:sequenceFlow id="R4" sourceRef="Gateway_Received" targetRef="End_Reader"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Yes</bpmn:conditionExpression></bpmn:sequenceFlow><bpmn:sequenceFlow id="R5" sourceRef="Gateway_Received" targetRef="Task_FollowUp"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">No</bpmn:conditionExpression></bpmn:sequenceFlow><bpmn:sequenceFlow id="R6" sourceRef="Task_FollowUp" targetRef="Task_Receive"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Staff" name="Manual staff handling (AS-IS)" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Staff"><bpmn:lane id="Lane_Staff" name="Library lending staff">
+      <bpmn:flowNodeRef>Start_Staff</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Find</bpmn:flowNodeRef><bpmn:flowNodeRef>Gateway_Eligible</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Approve</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Decline</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Record</bpmn:flowNodeRef><bpmn:flowNodeRef>Task_Notify</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Staff</bpmn:flowNodeRef>
+    </bpmn:lane></bpmn:laneSet>
+    <bpmn:startEvent id="Start_Staff" name="Request received"/><bpmn:userTask id="Task_Find" name="Find reader and loan manually"/><bpmn:exclusiveGateway id="Gateway_Eligible" name="Eligible under policy?"/><bpmn:userTask id="Task_Approve" name="Decide to approve"/><bpmn:userTask id="Task_Decline" name="Decide to decline and explain"/><bpmn:userTask id="Task_Record" name="Record outcome manually"/><bpmn:userTask id="Task_Notify" name="Notify reader separately"/><bpmn:endEvent id="End_Staff" name="Handling complete"/>
+    <bpmn:sequenceFlow id="S1" sourceRef="Start_Staff" targetRef="Task_Find"/><bpmn:sequenceFlow id="S2" sourceRef="Task_Find" targetRef="Gateway_Eligible"/><bpmn:sequenceFlow id="S3" sourceRef="Gateway_Eligible" targetRef="Task_Approve"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Yes</bpmn:conditionExpression></bpmn:sequenceFlow><bpmn:sequenceFlow id="S4" sourceRef="Gateway_Eligible" targetRef="Task_Decline"><bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">No</bpmn:conditionExpression></bpmn:sequenceFlow><bpmn:sequenceFlow id="S5" sourceRef="Task_Approve" targetRef="Task_Record"/><bpmn:sequenceFlow id="S6" sourceRef="Task_Decline" targetRef="Task_Record"/><bpmn:sequenceFlow id="S7" sourceRef="Task_Record" targetRef="Task_Notify"/><bpmn:sequenceFlow id="S8" sourceRef="Task_Notify" targetRef="End_Staff"/>
+  </bpmn:process>
+</bpmn:definitions>
