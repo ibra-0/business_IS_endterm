@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetailCo BI Dashboard</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f5f9;
+  color: #202b3c;
+}
+header {
+  background: #172b4d;
+  color: white;
+  padding: 24px 5%;
+}
+header h1 { margin: 0 0 8px; }
+header p { margin: 0; color: #cbd5e1; }
+main { max-width: 1200px; margin: auto; padding: 25px; }
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+select {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+.card, .panel {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #0000000c;
+}
+.card p { color: #64748b; margin: 0 0 12px; }
+.card h2 { margin: 0; font-size: 27px; }
+.card small { color: #16865b; }
+.grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
+}
+.panel h3 { margin-top: 0; }
+.bar-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 65px;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  font-size: 13px;
+}
+.track {
+  background: #e8edf5;
+  height: 13px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bar {
+  background: #3478d4;
+  height: 100%;
+  border-radius: 10px;
+}
+.forecast {
+  background: #eef5ff;
+  border-left: 4px solid #3478d4;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 5px;
+}
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #e5eaf1;
+  text-align: left;
+  font-size: 13px;
+}
+th { color: #64748b; }
+.status {
+  padding: 5px 9px;
+  border-radius: 12px;
+  background: #fff0d9;
+  color: #a26000;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+  font-size: 12px;
+}
+@media(max-width:750px) {
+  .grid { grid-template-columns: 1fr; }
+  main { padding: 15px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>RetailCo BI Dashboard</h1>
+  <p>Inventory Management and Sales Analytics | 40 Stores</p>
+</header>
+
+<main>
+
+<div class="toolbar">
+  <div>
+    <strong>Business Performance Overview</strong>
+    <p style="color:#64748b;font-size:13px">
+      Demonstration dashboard with sample data
+    </p>
+  </div>
+  <select id="storeFilter" onchange="updateDashboard()">
+    <option value="all">All 40 Stores</option>
+    <option value="1">Store 1</option>
+    <option value="2">Store 2</option>
+    <option value="3">Store 3</option>
+    <option value="4">Store 4</option>
+    <option value="5">Store 5</option>
+  </select>
+</div>
+
+<section class="cards">
+  <div class="card">
+    <p>Sales Revenue</p>
+    <h2 id="revenue">₸125.4M</h2>
+    <small>Sample monthly revenue</small>
+  </div>
+  <div class="card">
+    <p>Stock Availability</p>
+    <h2 id="availability">94.2%</h2>
+    <small>Product availability rate</small>
+  </div>
+  <div class="card">
+    <p>Stock-out Rate</p>
+    <h2 id="stockout">5.8%</h2>
+    <small>Products out of stock</small>
+  </div>
+  <div class="card">
+    <p>Inventory Turnover</p>
+    <h2 id="turnover">4.6x</h2>
+    <small>Inventory turnover ratio</small>
+  </div>
+  <div class="card">
+    <p>Forecast Accuracy</p>
+    <h2 id="accuracy">89.5%</h2>
+    <small>AI forecast accuracy</small>
+  </div>
+</section>
+
+<section class="grid">
+
+<div class="panel">
+  <h3>Monthly Sales Performance</h3>
+  <div id="salesChart"></div>
+  <p style="color:#64748b;font-size:12px">
+    Monthly sales revenue in million KZT.
+  </p>
+</div>
+
+<div class="panel">
+  <h3>AI Demand Forecast</h3>
+  <div class="forecast">
+    <strong>High demand product</strong>
+    <p>Milk 1L – Expected demand: 1,250 units</p>
+  </div>
+  <div class="forecast">
+    <strong>Replenishment recommendation</strong>
+    <p>Order 300 additional units of Milk 1L.</p>
+  </div>
+  <div class="forecast">
+    <strong>Inventory alert</strong>
+    <p>Low stock detected in Store 3.</p>
+  </div>
+  <p style="font-size:12px;color:#64748b">
+    Illustrative AI recommendations. Manager approval is required.
+  </p>
+</div>
+
+</section>
+
+<section class="panel" style="margin-top:20px">
+  <h3>Inventory Monitoring</h3>
+  <p style="color:#64748b;font-size:13px">
+    Example of product availability and replenishment status.
+  </p>
+  <div style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Store</th>
+        <th>Stock</th>
+        <th>Minimum Stock</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="inventoryTable"></tbody>
+  </table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  RetailCo Information System | SIS6 | Frontend & BI Developer
+  <br><br>
+  Demonstration prototype – sample data, not live business data.
+</footer>
+
+<script>
+const sales = [85, 92, 88, 105, 98, 115, 108, 125];
+
+const inventory = [
+  ["Milk 1L", "Store 1", 45, 100],
+  ["Bread", "Store 2", 120, 80],
+  ["Rice 5kg", "Store 3", 15, 50],
+  ["Eggs", "Store 4", 30, 60],
+  ["Cooking Oil", "Store 5", 90, 40]
+];
+
+function renderChart() {
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"];
+  document.getElementById("salesChart").innerHTML =
+    sales.map((value, i) => `
+      <div class="bar-row">
+        <span>${months[i]}</span>
+        <div class="track">
+          <div class="bar" style="width:${value / 130 * 100}%"></div>
+        </div>
+        <strong>${value}M</strong>
+      </div>
+    `).join("");
+}
+
+function renderTable() {
+  document.getElementById("inventoryTable").innerHTML =
+    inventory.map(item => {
+      const low = item[2] < item[3];
+      return `
+        <tr>
+          <td>${item[0]}</td>
+          <td>${item[1]}</td>
+          <td>${item[2]}</td>
+          <td>${item[3]}</td>
+          <td><span class="status">
+            ${low ? "Low Stock" : "Available"}
+          </span></td>
+        </tr>
+      `;
+    }).join("");
+}
+
+function updateDashboard() {
+  const store = document.getElementById("storeFilter").value;
+
+  const values = {
+    all: ["₸125.4M", "94.2%", "5.8%", "4.6x", "89.5%"],
+    1: ["₸3.2M", "96.0%", "4.0%", "4.8x", "91.0%"],
+    2: ["₸2.8M", "93.0%", "7.0%", "4.2x", "88.0%"],
+    3: ["₸2.5M", "89.0%", "11.0%", "3.9x", "85.0%"],
+    4: ["₸3.5M", "97.0%", "3.0%", "5.1x", "92.0%"],
+    5: ["₸2.9M", "95.0%", "5.0%", "4.5x", "90.0%"]
+  };
+
+  const v = values[store];
+  document.getElementById("revenue").textContent = v[0];
+  document.getElementById("availability").textContent = v[1];
+  document.getElementById("stockout").textContent = v[2];
+  document.getElementById("turnover").textContent = v[3];
+  document.getElementById("accuracy").textContent = v[4];
+}
+
+renderChart();
+renderTable();
+updateDashboard();
+</script>
+
+</body>
+</html>
