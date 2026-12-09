@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17365d">
+  <title>KBTU Library | Loan renewal</title>
+  <style>
+    :root{--ink:#17365d;--paper:#f7f5ef;--white:#fff;--green:#2f766b;--green-soft:#e7f1ed;--gold:#c1842d;--line:#d9dedb;--muted:#65736f;--red:#a8483f;--red-soft:#f8e9e6;--shadow:0 12px 35px #172b4d12}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:#263630;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,textarea{font:inherit}
+    a{color:var(--green)}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    .topbar{height:76px;background:var(--ink);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,72px)}
+    .brand{display:flex;align-items:center;gap:13px;color:white;text-decoration:none}
+    .mark{width:38px;height:38px;border:1px solid #8cb4a8;border-radius:50%;display:grid;place-items:center;color:#cbdcd3;font:22px Georgia,serif}
+    .brand strong{display:block;font:20px Georgia,serif;letter-spacing:.01em}
+    .brand small{display:block;color:#c5d1dc;font-size:12px;letter-spacing:.07em}
+    .top-actions{display:flex;align-items:center;gap:16px}
+    .user-chip{font-size:13px;color:#d8e2e9}
+    .quiet-button{border:1px solid #8ba0b2;color:#fff;background:transparent;border-radius:4px;padding:8px 13px;cursor:pointer}
+    .quiet-button:hover{background:#ffffff14}
+    .layout{min-height:calc(100vh - 76px);display:grid;grid-template-columns:238px minmax(0,1fr)}
+    .sidebar{background:#eeece5;border-right:1px solid var(--line);padding:34px 18px}
+    .side-label{margin:0 12px 14px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+    .side-link{width:100%;display:flex;gap:12px;align-items:center;padding:12px;border:0;border-radius:4px;background:transparent;color:#3c4b47;text-align:left;cursor:pointer}
+    .side-link:hover,.side-link[aria-current="page"]{background:white;color:var(--ink);box-shadow:0 1px 4px #172b4d0d}
+    .side-link[hidden]{display:none}
+    .side-icon{width:21px;text-align:center;color:var(--green);font-size:18px}
+    .side-note{margin:35px 12px 0;border-top:1px solid #d6d9d3;padding-top:16px;color:var(--muted);font-size:12px}
+    main{width:min(1160px,100%);padding:clamp(26px,5vw,58px);margin:0 auto}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px;border-bottom:1px solid var(--line);padding-bottom:22px}
+    .eyebrow{margin:0 0 5px;color:var(--green);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+    h1,h2,h3{color:var(--ink)}
+    h1{font:clamp(30px,4vw,42px)/1.1 Georgia,serif;letter-spacing:-.025em;margin:0}
+    h2{font:25px/1.2 Georgia,serif;margin:0 0 4px}
+    h3{font:19px/1.3 Georgia,serif;margin:0}
+    .subhead{margin:9px 0 0;color:var(--muted);max-width:620px}
+    .date-stamp{color:var(--muted);font-size:13px;white-space:nowrap}
+    .summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:var(--white);margin-bottom:30px}
+    .summary-item{padding:15px 20px;border-right:1px solid var(--line)}
+    .summary-item:last-child{border-right:0}
+    .summary-item strong{display:block;color:var(--ink);font:25px Georgia,serif}
+    .summary-item span{color:var(--muted);font-size:12px}
+    .section{margin:0 0 32px}
+    .section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin-bottom:13px}
+    .section-heading p{margin:0;color:var(--muted);font-size:13px}
+    .table-wrap{overflow-x:auto;background:var(--white);border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;min-width:660px}
+    th{text-align:left;padding:12px 16px;background:#f0f1ed;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:650}
+    td{padding:15px 16px;border-top:1px solid #e8eae6;vertical-align:middle;font-size:14px}
+    td strong{color:var(--ink);font-weight:650}
+    .muted{color:var(--muted)}
+    .status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:#edf0ed;font-size:11px;font-weight:700;text-transform:capitalize}
+    .status::before{content:"";width:6px;height:6px;background:#8b9991;border-radius:50%}
+    .status.pending{background:#fff2d9;color:#785215}.status.pending::before{background:var(--gold)}
+    .status.approved{background:var(--green-soft);color:#28675e}.status.approved::before{background:var(--green)}
+    .status.declined{background:var(--red-soft);color:var(--red)}.status.declined::before{background:var(--red)}
+    .action{border:0;border-radius:4px;background:var(--green);color:white;padding:9px 13px;cursor:pointer;font-size:13px;font-weight:650}
+    .action:hover{background:#245e55}
+    .action.secondary{color:var(--ink);background:#e9eeeb}
+    .action.secondary:hover{background:#dce5df}
+    .action.danger{background:var(--red)}
+    .action:disabled{opacity:.55;cursor:wait}
+    .empty{padding:30px;text-align:center;color:var(--muted);background:white;border:1px solid var(--line)}
+    .notification-list{display:grid;gap:9px}
+    .notice{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px;background:white;border:1px solid var(--line)}
+    .notice.unread{border-left:3px solid var(--gold)}
+    .notice p{margin:0;font-size:14px}
+    .notice small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+    .queue{display:grid;gap:13px}
+    .queue-item{background:white;border:1px solid var(--line);box-shadow:var(--shadow)}
+    .queue-main{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(3,minmax(95px,.7fr));gap:16px;align-items:center;padding:18px 20px}
+    .queue-main h3{margin-bottom:4px}
+    .queue-main small,.queue-label{color:var(--muted);font-size:11px;display:block}
+    .queue-value{font-size:14px;color:var(--ink);font-weight:600}
+    .review-form{display:grid;grid-template-columns:1fr 1.3fr auto auto;gap:12px;align-items:end;padding:15px 20px;background:#f4f5f1;border-top:1px solid var(--line)}
+    label{display:grid;gap:5px;color:#50605a;font-size:12px;font-weight:650}
+    input,textarea{width:100%;border:1px solid #cbd3ce;border-radius:4px;padding:10px 11px;background:white;color:#263630}
+    textarea{min-height:41px;resize:vertical}
+    .message{margin:0 0 20px;padding:12px 15px;border-left:3px solid var(--green);background:var(--green-soft);color:#245c53}
+    .message.error{border-color:var(--red);background:var(--red-soft);color:#8b342d}
+    .message[hidden],.shell[hidden],.login-page[hidden]{display:none}
+    .login-page{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:28px}
+    .login-panel{width:min(100%,470px);background:white;border:1px solid var(--line);box-shadow:var(--shadow);padding:clamp(26px,5vw,44px)}
+    .login-panel h1{font-size:34px;margin-bottom:10px}
+    .login-panel p{color:var(--muted);margin:0 0 23px}
+    .login-form{display:grid;gap:15px}
+    .login-form .action{margin-top:5px;padding:12px}
+    .login-help{font-size:12px!important;margin:17px 0 0!important}
+    .login-help code{color:var(--ink)}
+    .footer{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:flex;gap:6px;padding:8px 16px;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.side-label,.side-note{display:none}.side-link{width:auto;white-space:nowrap}.queue-main{grid-template-columns:1fr 1fr}.review-form{grid-template-columns:1fr 1fr}.review-form button{width:100%}}
+    @media(max-width:560px){.topbar{height:66px;padding:0 17px}.brand strong{font-size:17px}.brand small{font-size:10px}.user-chip{display:none}.layout{min-height:calc(100vh - 66px)}main{padding:25px 16px}.page-head{display:block}.date-stamp{display:block;margin-top:12px}.summary-item{padding:12px 10px}.summary-item strong{font-size:21px}.summary-item span{font-size:11px}.queue-main{grid-template-columns:1fr 1fr;padding:15px}.queue-main>div:first-child{grid-column:1/-1}.review-form{grid-template-columns:1fr}.notice{align-items:flex-start}.section-heading{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="KBTU Library home">
+      <span class="mark" aria-hidden="true">K</span>
+      <span><strong>KBTU Library</strong><small>LOAN RENEWAL SERVICE</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="userChip" class="user-chip"></span>
+      <button id="logoutButton" class="quiet-button" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <section id="loginPage" class="login-page">
+    <div class="login-panel">
+      <p class="eyebrow">Borrowing services</p>
+      <h1>Your library, in order.</h1>
+      <p>Sign in to follow a renewal request or review the library queue.</p>
+      <form id="loginForm" class="login-form">
+        <label for="username">Username<input id="username" name="username" autocomplete="username" required placeholder="demo.reader01"></label>
+        <label for="password">Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="action" type="submit">Sign in</button>
+      </form>
+      <p id="loginError" class="message error" role="alert" hidden></p>
+      <p class="login-help">Demo accounts: <code>demo.reader01</code>, <code>demo.librarian</code>, or <code>demo.analyst</code>. Use the password chosen during local seeding.</p>
+    </div>
+  </section>
+
+  <div id="appShell" class="shell" hidden>
+    <div class="layout">
+      <nav class="sidebar" aria-label="Main navigation">
+        <p class="side-label">Workspace</p>
+        <button class="side-link" data-section="workspace" aria-current="page"><span class="side-icon" aria-hidden="true">⌂</span><span id="workspaceNav">My loans</span></button>
+        <button class="side-link" data-section="notifications" id="notificationNav"><span class="side-icon" aria-hidden="true">◷</span><span>Notifications</span></button>
+        <a class="side-link" id="dashboardNav" href="#" hidden><span class="side-icon" aria-hidden="true">▤</span><span>BI dashboard</span></a>
+        <p class="side-note">Renewals are reviewed under library policy. Contact library staff if a due date or decision needs clarification.</p>
+      </nav>
+      <main id="workspace" tabindex="-1">
+        <div id="alert" class="message" role="status" aria-live="polite" hidden></div>
+        <div id="content"></div>
+      </main>
+    </div>
+    <footer class="footer">KBTU Library Loan Renewal Service · Academic prototype</footer>
+  </div>
+
+  <script>
+    const API = new URLSearchParams(location.search).get("api") || "http://localhost:8000";
+    const loginPage = document.getElementById("loginPage");
+    const shell = document.getElementById("appShell");
+    const content = document.getElementById("content");
+    const alertBox = document.getElementById("alert");
+    let accessToken = "";
+    let currentUser = null;
+    let activeSection = "workspace";
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+    }
+    function dateText(value) {
+      if (!value) return "—";
+      const d = new Date(value.length === 10 ? value + "T12:00:00" : value);
+      return Number.isNaN(d.valueOf()) ? value : new Intl.DateTimeFormat("en-GB", {dateStyle:"medium"}).format(d);
+    }
+    function addDays(value, days) {
+      const d = new Date(value + "T12:00:00"); d.setDate(d.getDate() + days);
+      return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+    }
+    function showMessage(text, error=false) {
+      alertBox.textContent = text; alertBox.classList.toggle("error", error); alertBox.hidden = !text;
+    }
+    async function api(path, options={}) {
+      const headers = {...(options.headers || {})};
+      if (accessToken) headers.Authorization = "Bearer " + accessToken;
+      if (options.body) headers["Content-Type"] = "application/json";
+      const response = await fetch(API + path, {...options, headers});
+      const raw = await response.text();
+      let body = {};
+      try { body = raw ? JSON.parse(raw) : {}; } catch { body = {detail:raw}; }
+      if (!response.ok) {
+        const detail = body.detail || Object.entries(body).map(([k,v]) => `${k}: ${Array.isArray(v) ? v.join(" ") : v}`).join(" · ");
+        throw new Error(detail || `Request failed (${response.status})`);
+      }
+      return body;
+    }
+    function results(payload) { return payload.results || payload; }
+    function statusPill(value) { const s=String(value||"pending").toLowerCase(); return `<span class="status ${escapeHTML(s)}">${escapeHTML(s)}</span>`; }
+    function setNav(role) {
+      const isReader = role === "reader";
+      document.getElementById("workspaceNav").textContent = isReader ? "My loans" : "Review queue";
+      document.getElementById("notificationNav").hidden = !isReader;
+      const dashboard = document.getElementById("dashboardNav");
+      dashboard.hidden = !["analyst","admin"].includes(role);
+      dashboard.href = `../dashboard/dashboard.html?api=${encodeURIComponent(API)}`;
+    }
+    async function signIn(event) {
+      event.preventDefault(); showMessage(""); document.getElementById("loginError").hidden=true;
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        const session = await api("/api/token/", {method:"POST",body:JSON.stringify({username,password})});
+        accessToken = session.access;
+        currentUser = await api("/api/me/");
+        document.getElementById("userChip").textContent = `${currentUser.full_name || currentUser.username} · ${currentUser.role}`;
+        document.getElementById("logoutButton").hidden = false;
+        setNav(currentUser.role);
+        loginPage.hidden = true; shell.hidden = false;
+        await loadSection("workspace");
+      } catch (error) { const box=document.getElementById("loginError");box.textContent=error.message;box.hidden=false; }
+    }
+    function signOut() {
+      accessToken = ""; currentUser = null; content.replaceChildren();
+      shell.hidden = true; loginPage.hidden = false; document.getElementById("logoutButton").hidden = true;
+      document.getElementById("userChip").textContent = ""; document.getElementById("password").value = "";
+      showMessage(""); document.getElementById("loginError").hidden=true; document.getElementById("username").focus();
+    }
+    async function loadSection(section) {
+      activeSection = section;
+      document.querySelectorAll(".side-link[data-section]").forEach(button => {
+        if (button.dataset.section === section) button.setAttribute("aria-current","page"); else button.removeAttribute("aria-current");
+      });
+      showMessage("");
+      try {
+        if (section === "notifications") await renderNotifications();
+        else if (currentUser.role === "reader") await renderReader();
+        else if (currentUser.role === "librarian") await renderQueue();
+        else if (["analyst","admin"].includes(currentUser.role)) renderAnalyst();
+        else content.innerHTML = `<div class="empty">This account role does not have a workspace.</div>`;
+      } catch (error) { showMessage(error.message, true); }
+      document.getElementById("workspace").focus({preventScroll:true});
+    }
+    function heading(title, subtitle, kicker) {
+      return `<div class="page-head"><div><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="subhead">${subtitle}</p></div><span class="date-stamp">${new Intl.DateTimeFormat("en-GB",{dateStyle:"full"}).format(new Date())}</span></div>`;
+    }
+    async function renderReader() {
+      const [loansPage, renewalsPage] = await Promise.all([api("/api/loans/"),api("/api/renewals/")]);
+      const loans=results(loansPage), renewals=results(renewalsPage);
+      const pending=renewals.filter(item=>item.status==="pending").length;
+      content.innerHTML = heading("Your loans", "Check a due date, request more time, and follow the decision here.", "Reader account") +
+        `<div class="summary-strip"><div class="summary-item"><strong>${loans.length}</strong><span>Open loans</span></div><div class="summary-item"><strong>${pending}</strong><span>Requests awaiting review</span></div><div class="summary-item"><strong>${renewals.length}</strong><span>Renewal requests</span></div></div>`+
+        `<section class="section"><div class="section-heading"><h2>On loan</h2><p>Your open loans, earliest due date first</p></div>${loans.length?`<div class="table-wrap"><table><thead><tr><th>Book</th><th>Due date</th><th>Renewals</th><th>Action</th></tr></thead><tbody>${loans.map(loan=>`<tr><td><strong>${escapeHTML(loan.title)}</strong><div class="muted">Loan #${loan.id}</div></td><td>${dateText(loan.due_date)}</td><td>${loan.renewal_count}</td><td><button class="action" aria-label="Request renewal for ${escapeHTML(loan.title)}" data-request-loan="${loan.id}">Request renewal</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">You have no open loans right now.</div>`}</section>`+
+        `<section class="section"><div class="section-heading"><h2>Request history</h2><p>Submitted requests and librarian decisions</p></div>${renewals.length?`<div class="table-wrap"><table><thead><tr><th>Book</th><th>Requested</th><th>Status</th><th>Decision</th></tr></thead><tbody>${renewals.map(item=>`<tr><td><strong>${escapeHTML(item.title)}</strong><div class="muted">Request #${item.id}</div></td><td>${dateText(item.requested_at)}</td><td>${statusPill(item.status)}</td><td>${item.decision?`${escapeHTML(item.decision.new_due_date||"Declined")}${item.decision.reason?`<div class="muted">${escapeHTML(item.decision.reason)}</div>`:""}`:"Awaiting review"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No renewal requests yet. Start with one of your open loans.</div>`}</section>`;
+      content.querySelectorAll("[data-request-loan]").forEach(button=>button.addEventListener("click",()=>submitRenewal(button)));
+    }
+    async function submitRenewal(button) {
+      button.disabled=true;
+      try { await api("/api/renewals/",{method:"POST",body:JSON.stringify({loan:Number(button.dataset.requestLoan)})}); showMessage("Renewal request sent. You can follow its status in Request history."); await renderReader(); }
+      catch(error){showMessage(error.message,true);button.disabled=false;}
+    }
+    async function renderNotifications() {
+      const payload=await api("/api/notifications/"); const items=results(payload);
+      content.innerHTML=heading("Notifications","Updates about your renewal decisions.","Reader account")+
+        `<section class="section"><div class="section-heading"><h2>Recent updates</h2><p>${items.filter(n=>!n.is_read).length} unread</p></div>${items.length?`<div class="notification-list">${items.map(n=>`<article class="notice ${n.is_read?"":"unread"}"><div><p>${escapeHTML(n.message)}</p><small>${dateText(n.created_at)}${n.is_read?" · Read":" · Unread"}</small></div>${n.is_read?"":`<button class="action secondary" data-read-notice="${n.id}">Mark as read</button>`}</article>`).join("")}</div>`:`<div class="empty">No notifications yet. A decision update will appear here.</div>`}</section>`;
+      content.querySelectorAll("[data-read-notice]").forEach(button=>button.addEventListener("click",async()=>{button.disabled=true;try{await api(`/api/notifications/${button.dataset.readNotice}/read/`,{method:"POST",body:"{}"});await renderNotifications();}catch(error){showMessage(error.message,true);button.disabled=false;}}));
+    }
+    function renderAnalyst() {
+      content.innerHTML=heading("Service overview","Open the BI dashboard for live service measures.","Analyst account")+
+        `<div class="empty"><h2>Analytics workspace</h2><p>Six measures cover request volume, pending work, approval rate, decision time, overdue loans, and loans due within seven days.</p><a class="action" style="display:inline-block;text-decoration:none" href="../dashboard/dashboard.html?api=${encodeURIComponent(API)}">Open BI dashboard</a></div>`;
+    }
+    async function renderQueue() {
+      const payload=await api("/api/staff/renewals/"); const items=results(payload);
+      content.innerHTML=heading("Review queue","Requests are ordered by the loan due date, then by submission time.","Librarian desk")+
+        `<div class="summary-strip"><div class="summary-item"><strong>${items.length}</strong><span>Pending requests</span></div><div class="summary-item"><strong>${items.filter(x=>x.current_due_date<new Date().toISOString().slice(0,10)).length}</strong><span>Already overdue</span></div><div class="summary-item"><strong>${items.filter(x=>x.current_due_date>=new Date().toISOString().slice(0,10)&&x.current_due_date<=addDays(new Date().toISOString().slice(0,10),7)).length}</strong><span>Due within 7 days</span></div></div>`+
+        `<section class="section"><div class="section-heading"><h2>Requests to review</h2><p>Record a decision and the system will notify the reader.</p></div>${items.length?`<div class="queue">${items.map(item=>`<article class="queue-item"><div class="queue-main"><div><h3>${escapeHTML(item.title)}</h3><small>Request #${item.id} · Reader #${item.reader}</small></div><div><span class="queue-label">Current due date</span><span class="queue-value">${dateText(item.current_due_date)}</span></div><div><span class="queue-label">Requested extension</span><span class="queue-value">${dateText(item.requested_due_date)}</span></div><div><span class="queue-label">Submitted</span><span class="queue-value">${dateText(item.requested_at)}</span></div></div><form class="review-form" data-review="${item.id}"><label>New due date<input type="date" name="new_due_date" min="${addDays(item.current_due_date,1)}" value="${addDays(item.current_due_date,14)}"></label><label>Decline reason<textarea name="reason" maxlength="500" placeholder="Required only when declining"></textarea></label><button class="action" aria-label="Approve request ${item.id}" name="decision" value="approve">Approve</button><button class="action danger" aria-label="Decline request ${item.id}" name="decision" value="decline">Decline</button></form></article>`).join("")}</div>`:`<div class="empty">The queue is clear. New reader requests will appear here.</div>`}</section>`;
+      content.querySelectorAll("[data-review]").forEach(form=>form.addEventListener("submit",decide));
+    }
+    async function decide(event) {
+      event.preventDefault(); const form=event.currentTarget; const id=form.dataset.review; const action=event.submitter?.value;
+      const date=form.elements.new_due_date.value, reason=form.elements.reason.value.trim();
+      if(action==="decline"&&!reason){showMessage("Add a short reason before declining this request.",true);form.elements.reason.focus();return;}
+      if(action==="approve"&&!date){showMessage("Choose a new due date before approving.",true);form.elements.new_due_date.focus();return;}
+      form.querySelectorAll("button").forEach(b=>b.disabled=true);
+      try { await api(`/api/staff/renewals/${id}/${action}/`,{method:"POST",body:JSON.stringify(action==="approve"?{new_due_date:date}:{reason})});showMessage(action==="approve"?"Request approved. The loan and reader notification were updated.":"Request declined. The reader was notified.");await renderQueue(); }
+      catch(error){showMessage(error.message,true);form.querySelectorAll("button").forEach(b=>b.disabled=false);}
+    }
+    document.getElementById("loginForm").addEventListener("submit",signIn);
+    document.getElementById("logoutButton").addEventListener("click",signOut);
+    document.querySelectorAll(".side-link[data-section]").forEach(button=>button.addEventListener("click",()=>loadSection(button.dataset.section)));
+  </script>
+</body>
+</html>

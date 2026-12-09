@@ -1,13 +1,27 @@
-# Frontend and BI dashboard
+# Reader and librarian interface
 
-The repository currently includes a static HTML BI dashboard at `../dashboard/dashboard.html`. It connects to the Django API at `http://localhost:8000`, authenticates through `/api/token/`, reads summary metrics from `/api/analytics/summary/`, and loads renewal facts from `/api/analytics/renewals/`.
+`index.html` is a responsive, role-aware frontend for the Django REST API. It has no build step or third-party runtime dependency.
 
-## Run
+## Run locally
 
-Start the backend and seed the demo account using `../backend/README.md`. Open `dashboard/dashboard.html` in a browser and sign in as `demo.analyst` using the password selected during seeding. The dashboard requires the API to be reachable from the browser and its configured CORS origin to permit the page origin.
+Start the Compose API and seed demo accounts as described in [`../backend/README.md`](../backend/README.md). Start a static server from the repository root so the frontend and BI dashboard share the CORS-approved origin:
 
-## Displayed KPIs
+```sh
+python3 -m http.server 5173 --bind 127.0.0.1
+```
 
-The page displays six values: total renewal requests, pending requests, approval rate, average decision time, overdue open loans, and open loans due within seven days. The backend summary API supplies these measures. Definitions and additional context are in `../dashboard/KPI_documentation.md`.
+Open `http://localhost:5173/frontend/?api=http://localhost:8002` when the API uses port 8002. With the default API port, use `http://localhost:5173/frontend/`. Sign in as `demo.reader01`, `demo.librarian`, or `demo.analyst` with the password used during `seed_demo`.
 
-This is a functional dashboard prototype, not a separate React/Vite application. No retail inventory or sales features are part of this project.
+## Reader
+
+- View personal open loans, current due dates, and renewal counts.
+- Submit a renewal request and follow pending/approved/declined outcomes.
+- View decision notifications and mark them read.
+
+## Librarian
+
+- Review pending requests in API priority order.
+- Approve with a later due date or decline with a reason.
+- See the queue refresh after a saved decision; the API creates the reader notification.
+
+Analyst and admin roles receive a link to the six-KPI [BI dashboard](../dashboard/dashboard.html). The frontend keeps JWT access tokens in memory only and clears them on sign-out. Keyboard focus is visible on all controls. The UI calls only the existing permission-checked API; it does not add policy rules to the client.

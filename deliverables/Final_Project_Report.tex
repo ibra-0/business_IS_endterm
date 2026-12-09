@@ -22,7 +22,7 @@ We designed the service around a practical lending-desk need: give readers a cle
 The proposed service supports a differentiation strategy through transparent self-service, timely status updates, and a prioritized staff queue. Its scope is deliberately narrow: loan-renewal transactions and reporting, rather than campus-wide ERP or procurement.
 
 \section{Requirements and process design}
-The Part 1 document reports nine testable requirements. The backend implements the service behaviors in R1--R8: personal loan access, request creation and validation, duplicate prevention, queue ordering, decisions and outcome notifications, server-side permissions, and atomic writes. R9 requires keyboard access through a reader interface; the repository has no dedicated reader page, so that requirement remains unmet. The dashboard focus treatment is documented separately and does not satisfy reader-flow accessibility.
+The Part 1 document reports nine testable requirements. The service implements R1--R8 through the API and role-aware reader/librarian screens. R9 has keyboard-operable native controls and visible focus styling in the reader screen; a manual browser traversal check remains part of acceptance testing.
 
 \begin{longtable}{p{0.07\linewidth}p{0.23\linewidth}p{0.60\linewidth}}
 \caption{Requirements grouped by type}\label{tab:reqs}\\
@@ -36,7 +36,7 @@ R5 & Functional & Approval sets a later due date; decline requires a reason and 
 R6 & Functional & Show request status to the reader and the updated due date after approval. \\
 R7 & Non-functional (security) & Enforce access on the server; deny a reader access to another reader's loan and to staff decision actions. \\
 R8 & Non-functional (integrity) & Save decision, reviewer, timestamp and due-date update atomically; preserve prior state if the write fails. \\
-R9 & Non-functional (accessibility) & Permit keyboard-only access to loan details and renewal submission, with visible focus. No dedicated reader interface is implemented; R9 is not satisfied. The analytics dashboard controls have visible focus styling. \\
+R9 & Non-functional (accessibility) & Permit keyboard-only access to loan details and renewal submission, with visible focus. The reader screen uses native links, buttons and form controls with visible focus; run the manual keyboard acceptance check before defense. \\
 \bottomrule
 \end{longtable}
 
@@ -50,7 +50,7 @@ The project uses an incremental prototyping approach: a vertical slice of authen
 \section{Implementation and prototype verification}
 Docker Compose built and started PostgreSQL 18 and the Django API successfully. The demo seed command reported 120 synthetic loans. The backend test runner discovered and passed 12 tests (0 failures); Django system checks reported no issues. OpenAPI schema generation with validation and fail-on-warning completed successfully. These are local development results, not production certification.
 
-The prototype implements reader and librarian service flows through REST endpoints: readers can list loans and submit renewals; librarians can review and decide requests; the system records decisions and creates notifications. These are API flows; there are no dedicated reader or librarian web pages. The dashboard is a static HTML client of the analytics endpoints. Its six cards are Total Renewal Requests, Pending Requests, Approval Rate, Average Decision Time, Overdue Loans, and At-Risk Loans (open loans due today through seven days ahead, inclusive). Definitions and API field mappings are in the KPI guide. Genuine browser captures can be added using the steps in the evidence index.
+The role-aware frontend at \texttt{frontend/index.html} provides reader and librarian screens backed by the permission-checked REST endpoints. Readers view open loans, submit renewal requests, check decisions, and manage notifications. Librarians review the prioritized queue and approve with a later date or decline with a reason. The separate static BI dashboard has six cards: Total Renewal Requests, Pending Requests, Approval Rate, Average Decision Time, Overdue Loans, and At-Risk Loans (open loans due today through seven days ahead, inclusive). KPI definitions and API fields are mapped in the guide. Browser acceptance remains necessary for visual and keyboard confirmation.
 
 \section{Database analysis and SQL}
 The project includes a 1,000-row synthetic CSV for AI modeling. This is distinct from the 120 loan rows seeded into the application database. Six SQL statements were run against the seeded PostgreSQL database; results are recorded in the evidence appendix. Observed counts were 30 requests in each of APPROVED, DECLINED, and PENDING; 110 open loans; 30 pending requests; 30 approved requests; 10 overdue open loans; and 24 open loans due within seven days. Date-based counts use the Asia/Almaty local date and can change on another run date.
@@ -119,14 +119,14 @@ BPMN AS-IS and TO-BE, ERD and architecture & BPMN 2.0 XML sources model pools, l
 Strategy diagram & Part 1 value-chain diagram image and source narrative are included. Included. \\
 Report and presentation & LaTeX source and compiled report PDF are included; the replacement seven-slide presentation is supplied as PPTX and PDF. Included. \\
 References and contributions & Four bibliographic references and named role mapping are included in the report and project materials. Included. \\
-Keyboard accessibility (R9) & Dashboard input, select, and button controls have a visible focus indicator. No reader UI exists for loan renewal by keyboard; R9 is unmet and needs a reader interface plus keyboard acceptance testing. Open requirement. \\
+Keyboard accessibility (R9) & Reader UI uses native keyboard-operable controls and visible focus styling; manual Tab/Shift+Tab/Enter acceptance check remains. Implemented; verify in browser. \\
 \bottomrule
 \end{longtable}
 
 \section{Next implementation steps}
 The most important next step is acceptance testing with both reader and librarian roles. The test should begin from a known seed state, submit a request for an eligible loan, verify that a second pending submission is rejected, approve one request with a later due date, decline a different request with a reason, and confirm the saved history and notification. Security checks should verify that anonymous users are denied, readers cannot list another reader's loans, and readers cannot access staff queue or decision routes. Record response codes and database before/after state without exposing credentials.
 
-For the live defense, render the BPMN source files in a BPMN modeler and capture the running Swagger UI and authenticated dashboard using the evidence guide. Demonstrate API-based reader and librarian journeys as API interactions, not as dedicated user interfaces. Use the synthetic-data labels on all database and AI results.
+For the live defense, complete the reader and librarian keyboard/flow checks, capture genuine screenshots of their screens and the authenticated dashboard, and render the BPMN sources in a BPMN modeler. Keep synthetic-data labels visible on database and AI results.
 
 \section{Limitations}
 The prototype uses synthetic examples and demo accounts. It does not establish that current KBTU library processes match the assumed AS-IS workflow, that the dashboard is usable by staff, or that the AI model would generalize to actual borrowing patterns. The CSV is generated from plausible rules rather than institutional records. The AI result therefore has educational value as a modeling exercise, but no operational predictive validity. The service also lacks evidence of a production deployment, load testing, accessibility testing, and institutional privacy review. These limits are material to any recommendation: the current outcome supports continuing a supervised academic pilot, not a claim of realized cost savings or reduction in overdue books.

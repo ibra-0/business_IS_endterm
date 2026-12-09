@@ -9,7 +9,7 @@
 ## Live demonstration capture steps
 
 1. Start the API and seed a local demo database using [`../backend/README.md`](../backend/README.md). Keep credentials out of screenshots.
-2. Open `http://localhost:8000/api/docs/`, expand the authentication and analytics routes, and capture the rendered Swagger page as `screenshots/swagger.png`.
-3. Open `../dashboard/dashboard.html` in a browser, sign in with the seeded analyst account, wait for the API-backed KPI cards and request table, then capture `screenshots/dashboard.png`. Crop out any credentials.
-4. Reader and librarian end-user pages are not implemented. To document those implemented service flows, use the Swagger UI with a seeded reader/librarian token: list the reader's loans, submit a valid renewal, inspect the staff queue, and record approve/decline. Capture Swagger requests and responses as `screenshots/reader-api-flow.png` and `screenshots/librarian-api-flow.png`; label them as API demonstrations, not dedicated user interfaces.
-5. Save images only after observing the actual local response. Add date, role, endpoint, and demo-data context in adjacent captions. Never synthesize UI captures or alter displayed data.
+2. Open `http://localhost:8002/api/docs/` and capture the rendered Swagger page as `screenshots/swagger.png`.
+3. Open `http://localhost:5173/frontend/?api=http://localhost:8002`, sign in as `demo.reader01`, and capture the real loans/history view as `screenshots/reader.png`. Sign in as `demo.librarian` and capture the pending queue/actions as `screenshots/librarian.png`.
+4. Open `http://localhost:5173/dashboard/dashboard.html?api=http://localhost:8002`, sign in as `demo.analyst`, and capture the live KPI cards as `screenshots/dashboard.png`.
+5. Save images only after observing the actual local response. Crop out credentials. Add role, screen and synthetic-data context in adjacent captions. Never synthesize UI captures or alter displayed data.
